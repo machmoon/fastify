@@ -18,7 +18,14 @@ Request is a core Fastify object containing the following fields:
 - `raw` - The incoming HTTP request from Node core.
 - `server` - The Fastify server instance, scoped to the current
   [encapsulation context](./Encapsulation.md).
-- `id` - The request ID.
+- `id` - The request ID. When no `requestIdHeader` is configured and the request
+  carries a valid W3C [`traceparent`](https://www.w3.org/TR/trace-context/) header,
+  the trace id from that header is used instead of the locally generated counter.
+- `traceContext` - The parsed `traceparent`/`tracestate` headers
+  (`{ version, traceId, parentId, flags, sampled, state }`), or `null` when the
+  request carried no valid trace context. The same values are echoed back on the
+  response as `traceparent`/`tracestate` unless the handler set them itself, and
+  are added to the request logger as `traceId`/`spanId` bindings.
 - `log` - The logger instance of the incoming request.
 - `ip` - The IP address of the incoming request. This value is taken from
   `socket.remoteAddress` (or from `X-Forwarded-For` when

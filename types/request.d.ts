@@ -40,6 +40,15 @@ export interface RequestRouteOptions<ContextConfig = ContextConfigDefault, Schem
  * FastifyRequest is an instance of the standard http or http2 request objects.
  * It defaults to http.IncomingMessage, and it also extends the relative request object.
  */
+export interface FastifyTraceContext {
+  version: string;
+  traceId: string;
+  parentId: string;
+  flags: string;
+  sampled: boolean;
+  state: string | undefined;
+}
+
 export interface FastifyRequest<RouteGeneric extends RouteGenericInterface = RouteGenericInterface,
   RawServer extends RawServerBase = RawServerDefault,
   RawRequest extends RawRequestDefaultExpression<RawServer> = RawRequestDefaultExpression<RawServer>,
@@ -56,6 +65,11 @@ export interface FastifyRequest<RouteGeneric extends RouteGenericInterface = Rou
 //   creating custom types of FastifyRequest. Related issue #4123
 > {
   id: string;
+  /**
+   * Parsed W3C `traceparent` / `tracestate` headers, or `null` when the request carried
+   * no valid trace context. Read lazily; the result is cached per request.
+   */
+  traceContext: FastifyTraceContext | null;
   params: RequestType['params']; // deferred inference
   raw: RawRequest;
   query: RequestType['query'];
